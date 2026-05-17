@@ -1,5 +1,6 @@
 package ua.opnu.swaggerdemo.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import ua.opnu.swaggerdemo.dto.StudentRequestDTO;
 import ua.opnu.swaggerdemo.dto.StudentResponseDTO;
@@ -20,45 +21,41 @@ public class StudentController {
 
     private final StudentService studentService;
 
-    // 1. Реєстрація студента
     @PostMapping
+    @Operation(summary = "Реєстрація нового студента", description = "Створює новий запис студента в системі. Електронна пошта повинна бути унікальною.")
     public ResponseEntity<StudentResponseDTO> createStudent(@Valid @RequestBody StudentRequestDTO dto) {
         StudentResponseDTO created = studentService.createStudent(dto);
         return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
 
-    // 2. Отримання студента за ID (разом із його курсами)
     @GetMapping("/{id}")
+    @Operation(summary = "Отримати профіль студента за ID", description = "Повертає детальну інформацію про студента разом із списком усіх курсів, на які він записаний.")
     public ResponseEntity<StudentResponseDTO> getStudentById(@PathVariable Long id) {
         return ResponseEntity.ok(studentService.getStudentById(id));
     }
 
-    // 3. Отримання всіх студентів
     @GetMapping
+    @Operation(summary = "Отримати список усіх студентів", description = "Повертає масив усіх зареєстрованих студентів. Для кожного студента підтягується список його курсів.")
     public ResponseEntity<List<StudentResponseDTO>> getAllStudents() {
         return ResponseEntity.ok(studentService.getAllStudents());
     }
 
-    // 4. Оновлення даних студента
     @PutMapping("/{id}")
-    public ResponseEntity<StudentResponseDTO> updateStudent(
-            @PathVariable Long id,
-            @Valid @RequestBody StudentRequestDTO dto) {
+    @Operation(summary = "Оновити дані студента", description = "Дозволяє змінити ім'я, прізвище або email студента. Перевіряє унікальність email, якщо він змінюється.")
+    public ResponseEntity<StudentResponseDTO> updateStudent(@PathVariable Long id, @Valid @RequestBody StudentRequestDTO dto) {
         return ResponseEntity.ok(studentService.updateStudent(id, dto));
     }
 
-    // 5. Видалення студента
     @DeleteMapping("/{id}")
+    @Operation(summary = "Видалити студента за ID", description = "Повністю видаляє картку студента та скасовує всі його записи на курси з проміжної таблиці.")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
         studentService.deleteStudent(id);
         return ResponseEntity.noContent().build();
     }
 
-    // 6. Запис студента на курс (Операція над зв'язком Many-to-Many)
     @PostMapping("/{studentId}/courses/{courseId}")
-    public ResponseEntity<StudentResponseDTO> enrollStudentToCourse(
-            @PathVariable Long studentId,
-            @PathVariable Long courseId) {
+    @Operation(summary = "Записати студента на курс", description = "Створює зв'язок між студентом та навчальним курсом у проміжній таблиці (операція Many-to-Many).")
+    public ResponseEntity<StudentResponseDTO> enrollStudentToCourse(@PathVariable Long studentId, @PathVariable Long courseId) {
         StudentResponseDTO updatedStudent = studentService.enrollStudentToCourse(studentId, courseId);
         return ResponseEntity.ok(updatedStudent);
     }
