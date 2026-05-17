@@ -1,5 +1,6 @@
 package ua.opnu.swaggerdemo.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import ua.opnu.swaggerdemo.dto.CourseRequestDTO;
 import ua.opnu.swaggerdemo.dto.CourseResponseDTO;
 import ua.opnu.swaggerdemo.service.CourseService;
@@ -14,6 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/courses")
 @RequiredArgsConstructor
+@Tag(name = "Управління курсами", description = "Операції для створення, редагування, перегляду та видалення навчальних курсів")
 public class CourseController {
 
     private final CourseService courseService;
